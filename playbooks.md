@@ -97,3 +97,52 @@ par exemple
 * apt = mysql-server  
 * service = mysql
   
+
+
+## apache module
+
+---
+- hosts: webserver
+  become: true
+  tasks:
+    - name: install web components
+      apt: name={{item}} state=present update_cache=yes
+      with_items:
+        - apache2
+        - libapache2-mod-wsgi
+        - python-pip
+        - python-virtualenv
+ 
+    - name: ensure apache2 started
+      service: name=apache2 state=started enabled=yes
+
+    - name: ensure mod_wsgi enabled
+      **apache_module**: state=present name=wsgi
+
+ là il faudrait refaire un restart de apache2 pour prendre en compte l'action apache_module
+on utilise alors handlers  et notify
+
+## handlers -  notify
+
+---
+- hosts: webserver
+  become: true
+  tasks:
+    - name: install web components
+      apt: name={{item}} state=present update_cache=yes
+      with_items:
+        - apache2
+        - libapache2-mod-wsgi
+        - python-pip
+        - python-virtualenv
+ 
+    - name: ensure apache2 started
+      service: name=apache2 state=started enabled=yes
+
+    - name: ensure mod_wsgi enabled
+      apache_module: state=present name=wsgi
+      **notify**: restart apache2
+
+  **handlers**:
+    - name: restart apache2
+      service: name=apache2 state=restarted
