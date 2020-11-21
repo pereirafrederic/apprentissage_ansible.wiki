@@ -11,4 +11,4 @@ est l'équivalent de la commande adhoc
 
 `ansible -m commande -a "hostname all`
 
-##
+## 
