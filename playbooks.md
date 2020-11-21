@@ -75,7 +75,7 @@ devient en utlisant jinja et with_items
 _jina utilise {{}} pour utiliser des variables_
 
 
-## service
+## module service
 
 
 
@@ -119,8 +119,8 @@ par exemple
     - name: ensure mod_wsgi enabled
       **apache_module**: state=present name=wsgi
 
- là il faudrait refaire un restart de apache2 pour prendre en compte l'action apache_module
-on utilise alors handlers  et notify
+_ là il faudrait refaire un restart de apache2 pour prendre en compte l'action apache_module_
+_on utilise alors handlers  et notify_
 
 ## handlers -  notify
 
@@ -146,3 +146,143 @@ on utilise alors handlers  et notify
   **handlers**:
     - name: restart apache2
       service: name=apache2 state=restarted
+
+_restart apache2 ne sera appelé que s'il y a eu un changement avec apache module_
+_si il est triggered 2 fois, il ne sera lancer qu'une seule fois à la fin des tasks_
+
+
+
+### module copy (files)
+
+---
+- hosts: webserver
+  become: true
+  tasks:
+    - name: install web components
+      apt: name={{item}} state=present update_cache=yes
+      with_items:
+        - apache2
+        - libapache2-mod-wsgi
+        - python-pip
+        - python-virtualenv
+ 
+    - name: ensure apache2 started
+      service: name=apache2 state=started enabled=yes
+
+    - name: ensure mod_wsgi enabled
+      apache_module: state=present name=wsgi
+      notify: restart apache2
+
+     - name: copy demo app
+       **copy**: src=demo/app/ dest=/var/www/demo mode=0755
+       notify: restart apache2
+
+    - name: copy apache virtual host config
+      **copy**: src=demo/app/demo.conf dest=/etc/apache2/sites-availables
+       notify: restart apache2       
+
+  handlers:
+    - name: restart apache2
+      service: name=apache2 state=restarted
+
+
+_si on met demo/app/ c'est pour copier le dossier + contenu_
+_si on met demo/app c'est pour copier uniquement le contenu_
+
+
+_mode défini la permission, voir le lien_
+[file permissions](https://www.guru99.com/file-permissions.html)
+
+##  module pip (package manager for python)
+
+---
+- hosts: webserver
+  become: true
+  tasks:
+    - name: install web components
+      apt: name={{item}} state=present update_cache=yes
+      with_items:
+        - apache2
+        - libapache2-mod-wsgi
+        - python-pip
+        - python-virtualenv
+ 
+    - name: ensure apache2 started
+      service: name=apache2 state=started enabled=yes
+
+    - name: ensure mod_wsgi enabled
+      apache_module: state=present name=wsgi
+      notify: restart apache2
+
+     - name: copy demo app
+       copy: src=demo/app/ dest=/var/www/demo mode=0755
+       notify: restart apache2
+
+    - name: copy apache virtual host config
+      copy: src=demo/app/demo.conf dest=/etc/apache2/sites-availables
+       notify: restart apache2       
+
+     - name: steup python virtualenv
+       **pip**: requirements=/var/www/demo/requirement.txt virtualenv=/var/www/demo/.venv
+       notify: restart apache2
+
+  handlers:
+    - name: restart apache2
+      service: name=apache2 state=restarted
+
+
+
+## module file
+
+
+---
+- hosts: webserver
+  become: true
+  tasks:
+    - name: install web components
+      apt: name={{item}} state=present update_cache=yes
+      with_items:
+        - apache2
+        - libapache2-mod-wsgi
+        - python-pip
+        - python-virtualenv
+ 
+    - name: ensure apache2 started
+      service: name=apache2 state=started enabled=yes
+
+    - name: ensure mod_wsgi enabled
+      apache_module: state=present name=wsgi
+      notify: restart apache2
+
+     - name: copy demo app
+       copy: src=demo/app/ dest=/var/www/demo mode=0755
+       notify: restart apache2
+
+     - name: copy apache virtual host config
+       copy: src=demo/app/demo.conf dest=/etc/apache2/sites-availables mode=0755
+       notify: restart apache2       
+
+     - name: steup python virtualenv
+       pip: requirements=/var/www/demo/requirement.txt virtualenv=/var/www/demo/.venv
+       notify: restart apache2
+     
+     - name: de-active default apache site
+       **file**: **path**=/etc/apache2/sites-enable/000-default.conf  **state**=absent
+       notify: restart apache2
+
+     - name: activate demo apache site
+       **file**: **src**=/etc/apache2/sites-available/demo.conf  **dest**=/etc/apache2/sites-enabled/demo.conf **state=link**
+       notify: restart apache2
+     
+  handlers:
+    - name: restart apache2
+      service: name=apache2 state=restarted
+
+
+_link est un synlink TODO _
+
+
+
+## module template (files)
+
+
