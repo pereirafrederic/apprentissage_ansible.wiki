@@ -8,3 +8,6 @@ ou
 
 ## voir un group 
 `ansible --list-hosts server`
+
+## voir un host
+`ansible --list-hosts db01`
