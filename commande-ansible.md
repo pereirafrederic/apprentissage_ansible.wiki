@@ -8,6 +8,12 @@ ou
 
 ## voir un group 
 `ansible --list-hosts server`
+_cela affichera tous les hosts sous [server]_
 
 ## voir un host
 `ansible --list-hosts db01`
+_cela affichera db01_
+ 
+## avec un regex
+`ansible --list-hosts db*`
+_cela affichera db01 db2 etc...._
