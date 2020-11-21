@@ -47,3 +47,53 @@ installer par ngnix demande une escalation
 
 _ cela fait qu'on execute le playbook en faisant sudo avant_    
 
+## with_items
+
+---
+- hosts: webserver
+  become: true
+  tasks: 
+    - name: intall apache2
+      apt: name=apache2 state=present update_cache=true
+
+    - name: intall apache3
+      apt: name=apache3 state=present update_cache=true
+
+
+devient en utlisant jinja et with_items
+
+---
+- hosts: webserver
+  become: true
+  tasks: 
+    - name: intall all components
+      apt: name=**{{item}}** state=present update_cache=true
+      **with_items**:
+        - apache2
+        - apache3
+
+_jina utilise {{}} pour utiliser des variables_
+
+
+## service
+
+
+
+---
+- hosts: loadbalancer
+  tasks: 
+    - name: install ngnix
+      apt: name=ngnix state=present update_cache=yes
+
+    - name: ensure ngnix is started
+      **service**: name=ngnix state=started enabled=yes
+
+_service est un module_
+_state d'un service (started, stop, restarted)_
+_enable TOOD_
+
+parfois le name apt ne correspond pas au name du service (appelé sequel en anglais)
+par exemple
+* apt = mysql-server  
+* service = mysql
+  
