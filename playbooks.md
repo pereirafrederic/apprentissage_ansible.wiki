@@ -7,6 +7,8 @@
   tasks:
     - **command**: hostname
 
+[voir yml](https://github.com/pereirafrederic/apprentissage_ansible/blob/main/demo.yml)
+
 est l'équivalent de la commande adhoc
 
 `ansible -m commande -a "hostname all`
