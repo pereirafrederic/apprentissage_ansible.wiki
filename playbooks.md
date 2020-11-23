@@ -7,7 +7,7 @@
   tasks:
     - **command**: hostname
 
-![https://github.com/pereirafrederic/apprentissage_ansible/blob/main/demo.PNG](voir image)
+[voir image](https://github.com/pereirafrederic/apprentissage_ansible/blob/main/demo.PNG)
 
 est l'équivalent de la commande adhoc
 
