@@ -1,1 +1,1 @@
-[installation](https://github.com/pereirafrederic/apprentissage_ansible/wiki#installation)
+* [installation](https://github.com/pereirafrederic/apprentissage_ansible/wiki#installation)
